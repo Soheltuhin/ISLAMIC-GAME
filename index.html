@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>মুসলিম গেম (Muslim Game) — লেভেল ১ থেকে ৯৯৯৯</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg-cream: #f6f9f4;
+      --emerald-deep: #0f5132;
+      --emerald-mid: #198754;
+      --gold-warm: #d4a017;
+      --gold-soft: #fef3c7;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      font-family: 'Noto Sans Bengali', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #e8f5e9 0%, #f6f9f4 55%, #fffbeb 100%);
+      color: #1e293b;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .arabic-text {
+      font-family: 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+      direction: rtl;
+    }
+    .islamic-pattern {
+      background-image: radial-gradient(rgba(15, 81, 50, 0.06) 1.5px, transparent 1.5px),
+                        radial-gradient(rgba(212, 160, 23, 0.06) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+    .board-grid {
+      display: grid;
+      gap: 6px;
+      padding: 10px;
+      background: linear-gradient(145deg, #0d462b, #146c43);
+      border-radius: 20px;
+      box-shadow: 0 14px 30px rgba(15, 81, 50, 0.22), inset 0 2px 6px rgba(255, 255, 255, 0.2);
+      border: 3px solid #d4a017;
+      touch-action: none;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+    }
+    .tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, opacity 0.2s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.16), inset 0 2px 4px rgba(255, 255, 255, 0.65);
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      overflow: hidden;
+    }
+    .tile:active {
+      transform: scale(0.93);
+    }
+    .tile.selected {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 4px #facc15, 0 8px 18px rgba(250, 204, 21, 0.55);
+      z-index: 10;
+    }
+    .tile.hint-pulse {
+      animation: hintPulse 0.8s infinite alternate;
+    }
+    @keyframes hintPulse {
+      from { transform: scale(1); box-shadow: 0 0 0 2px #fde047; }
+      to { transform: scale(1.08); box-shadow: 0 0 0 5px #facc15, 0 0 16px #facc15; }
+    }
+    .tile.matched {
+      animation: popOut 0.3s ease forwards;
+    }
+    @keyframes popOut {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.22); opacity: 0.85; }
+      100% { transform: scale(0.2); opacity: 0; }
+    }
+    .tile.noor-special {
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 50%, #d97706 100%) !important;
+      border-color: #ffffff;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.7), inset 0 2px 5px rgba(255, 255, 255, 0.8);
+    }
+    .noor-badge {
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      font-size: 10px;
+      line-height: 1;
+    }
+    .floating-score {
+      position: fixed;
+      pointer-events: none;
+      font-weight: 800;
+      color: #b45309;
+      text-shadow: 0 2px 4px rgba(255, 255, 255, 0.9);
+      z-index: 60;
+      animation: floatUp 0.85s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-42px) scale(1.25); }
+    }
+    .recite-wave {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 14px;
+    }
+    .recite-wave span {
+      width: 3px;
+      background: #198754;
+      border-radius: 2px;
+      animation: wave 0.9s infinite ease-in-out;
+    }
+    .recite-wave.paused span {
+      animation: none;
+      height: 4px !important;
+    }
+    .recite-wave span:nth-child(1) { height: 6px; animation-delay: 0s; }
+    .recite-wave span:nth-child(2) { height: 12px; animation-delay: 0.15s; }
+    .recite-wave span:nth-child(3) { height: 8px; animation-delay: 0.3s; }
+    .recite-wave span:nth-child(4) { height: 14px; animation-delay: 0.45s; }
+    @keyframes wave {
+      0%, 100% { transform: scaleY(0.5); }
+      50% { transform: scaleY(1.1); }
+    }
+  </style>
+</head>
+<body class="islamic-pattern flex flex-col items-center justify-between py-3 px-3 sm:px-6">
+
+  <!-- Top Header -->
+  <header class="w-full max-w-2xl flex items-center justify-between gap-2 mb-2">
+    <div class="flex items-center gap-2.5">
+      <div class="w-10 h-10 rounded-xl bg-emerald-800 text-amber-300 flex items-center justify-center shadow-md border border-amber-400/60">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2a9.93 9.93 0 0 0-7.07 2.93A10 10 0 0 0 12 22a9.93 9.93 0 0 0 7.07-2.93 1 1 0 0 0-.88-1.69A7.5 7.5 0 0 1 10.62 4.81a1 1 0 0 0 .38-1.81A9.9 9.9 0 0 0 12 2zm5.5 5.5-1.1 2.2-2.4.35 1.75 1.7-.41 2.4 2.16-1.14 2.16 1.14-.41-2.4 1.75-1.7-2.4-.35-1.1-2.2z"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold text-emerald-950 leading-tight">মুসলিম গেম</h1>
+        <p class="text-xs text-emerald-700 font-medium">১–৯৯৯৯ লেভেল • আরবি ও কুরআন</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="btn-levels" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-200 shadow-sm text-xs sm:text-sm font-bold transition flex items-center gap-1">
+        <span>🗺️</span>
+        <span>লেভেল</span>
+      </button>
+      <button id="btn-sound" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-200 shadow-sm text-xs sm:text-sm font-bold transition flex items-center gap-1" title="সাউন্ড চালু/বন্ধ">
+        <span id="sound-icon">🔊</span>
+      </button>
+      <button id="btn-help" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 shadow-sm text-xs sm:text-sm font-bold transition flex items-center gap-1">
+        <span>❓</span>
+        <span class="hidden sm:inline">সাহায্য</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Game Container -->
+  <main class="w-full max-w-2xl flex flex-col gap-2.5 flex-1 justify-center">
+
+    <!-- Quran Ayah & Recitation Banner -->
+    <section class="bg-white/90 backdrop-blur rounded-2xl p-3 border border-emerald-200 shadow-sm">
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <div class="flex items-center gap-2">
+          <span id="level-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-800 text-amber-300 text-xs font-bold">লেভেল ১ / ১০</span>
+          <span id="grid-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">৩×৩ গ্রিড</span>
+        </div>
+        <button id="btn-recite" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 transition">
+          <div id="recite-wave" class="recite-wave paused">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <span id="recite-label">তিলাওয়াত শুনুন</span>
+        </button>
+      </div>
+      <div class="text-center py-1">
+        <p id="ayah-source" class="text-[11px] font-bold text-amber-700 mb-0.5">সূচনা — বিসমিল্লাহ</p>
+        <p id="ayah-arabic" class="arabic-text text-xl sm:text-2xl font-bold text-emerald-950 leading-relaxed">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+        <p id="ayah-meaning" class="text-xs text-slate-600 mt-0.5">পরম করুণাময়, অসীম দয়ালু আল্লাহর নামে</p>
+      </div>
+    </section>
+
+    <!-- HUD: Score, Progress, Moves -->
+    <section class="grid grid-cols-3 gap-2 bg-white/90 backdrop-blur rounded-2xl p-2.5 border border-emerald-200 shadow-sm items-center">
+      <div class="text-center">
+        <div class="text-[11px] text-slate-500 font-semibold">স্কোর / লক্ষ্য</div>
+        <div class="text-base sm:text-lg font-extrabold text-emerald-800">
+          <span id="score-val">0</span> <span class="text-xs text-slate-400 font-bold">/ <span id="target-val">60</span></span>
+        </div>
+        <div class="w-full h-1.5 bg-emerald-100 rounded-full mt-1 overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="text-center border-x border-emerald-100 px-1">
+        <div class="text-[11px] text-slate-500 font-semibold">শেষ উচ্চারণ</div>
+        <div id="last-matched" class="text-sm sm:text-base font-bold text-amber-700 truncate min-h-[24px] flex items-center justify-center">
+          খেলা শুরু করুন!
+        </div>
+      </div>
+
+      <div class="text-center">
+        <div class="text-[11px] text-slate-500 font-semibold">বাকি চাল</div>
+        <div id="moves-val" class="text-lg sm:text-xl font-extrabold text-rose-600">12</div>
+      </div>
+    </section>
+
+    <!-- Game Board -->
+    <section class="flex flex-col items-center justify-center my-0.5">
+      <div id="game-board" class="board-grid" role="grid" aria-label="ম্যাচ-৩ গেম বোর্ড"></div>
+    </section>
+
+    <!-- Bottom Controls -->
+    <section class="flex items-center justify-between gap-2 bg-white/85 backdrop-blur rounded-2xl p-2.5 border border-emerald-200 shadow-sm">
+      <button id="btn-hint" class="flex-1 py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 border border-amber-300">
+        <span>💡</span>
+        <span>ইঙ্গিত (Hint)</span>
+      </button>
+      <button id="btn-shuffle" class="flex-1 py-2 px-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 border border-emerald-300">
+        <span>🔄</span>
+        <span>সাজান (Shuffle)</span>
+      </button>
+      <button id="btn-restart" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 border border-slate-300">
+        <span>↺</span>
+        <span>নতুন করে</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- Level Complete / Game Over Modal -->
+  <div id="result-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-2 border-amber-400 text-center">
+      <div id="modal-emoji" class="text-5xl mb-2">🌟</div>
+      <h2 id="modal-title" class="text-2xl font-extrabold text-emerald-900 mb-1">মাশাআল্লাহ! লেভেল সম্পূর্ণ!</h2>
+      <p id="modal-subtitle" class="text-sm text-slate-600 mb-3">আপনি চমৎকার খেলেছেন এবং নতুন আরবি হরফ শিখেছেন।</p>
+
+      <div id="modal-stars" class="flex justify-center gap-2 text-3xl mb-4">⭐⭐⭐</div>
+
+      <!-- Flashcard Review Box -->
+      <div id="flashcard-box" class="bg-emerald-50 rounded-2xl p-3 border border-emerald-200 mb-4 text-left">
+        <div class="text-xs font-bold text-emerald-800 mb-2 text-center">📚 এই লেভেলে যা শিখলেন (ট্যাপ করে শুনুন)</div>
+        <div id="flashcard-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </div>
+
+      <div class="flex gap-2.5">
+        <button id="btn-modal-replay" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
+          আবার খেলুন
+        </button>
+        <button id="btn-modal-next" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition">
+          পরবর্তী লেভেল ➜
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Map Modal -->
+  <div id="levels-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl border-2 border-emerald-600 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-emerald-950">লেভেল ম্যাপ (১ – ১০)</h2>
+          <p class="text-xs text-slate-500">যেকোনো আনলক করা লেভেল বেছে নিন</p>
+        </div>
+        <button id="btn-close-levels" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-3">
+        <span class="text-xs font-bold text-amber-900">সব লেভেল একসাথে আনলক করুন (টেস্ট মোড)</span>
+        <button id="btn-unlock-all" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">আনলক করুন</button>
+      </div>
+
+      <div id="levels-grid" class="grid grid-cols-2 gap-2.5 overflow-y-auto pr-1 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="help-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-2 border-amber-400">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-xl font-extrabold text-emerald-950">❓ খেলার নিয়ম (সহায়িকা)</h2>
+        <button id="btn-close-help" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <ul class="space-y-2.5 text-sm text-slate-700">
+        <li class="flex items-start gap-2">
+          <span class="text-lg">👆</span>
+          <span><strong>ম্যাচ করুন:</strong> পাশাপাশি বা ওপর-নিচ একই আরবি হরফ বা শব্দের ৩টি টাইল মেলাতে একটি টাইল সিলেক্ট করে পাশের টাইলে ট্যাপ করুন (অথবা সোয়াইপ করুন)।</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-lg">✨</span>
+          <span><strong>নূর পাওয়ার-আপ:</strong> একসাথে ৪টি বা ৫টি টাইল মেলালে সোনালি <strong>নূর (✨)</strong> টাইল তৈরি হয়, যা পুরো সারি বা কলাম পরিষ্কার করে!</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-lg">🔊</span>
+          <span><strong>শুনুন ও শিখুন:</strong> প্রতিটি ম্যাচের সাথে সাথে হরফ বা শব্দের উচ্চারণ শোনা যাবে। ওপরে <strong>তিলাওয়াত শুনুন</strong> বাটনে চাপ দিয়ে ওই লেভেলের আয়াত শুনতে পারবেন।</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-lg">🎯</span>
+          <span><strong>লক্ষ্য পূরণ:</strong> নির্দিষ্ট চালের (Moves) মধ্যে লক্ষ্য স্কোর পূরণ করলেই লেভেল সম্পন্ন হবে ও পরবর্তী লেভেল খুলবে।</span>
+        </li>
+      </ul>
+      <button id="btn-help-ok" class="w-full mt-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">বুঝেছি, খেলা শুরু করি!</button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. LEVEL DEFINITIONS (LEVELS 1 TO 10 (+11-100 BELOW))
+    // ==========================================
+    const LEVELS = [
+      {
+        id: 1,
+        title: "বিসমিল্লাহ — শুভ সূচনা",
+        gridSize: 3,
+        targetScore: 60,
+        moves: 12,
+        ayahSource: "সূচনা — বিসমিল্লাহ",
+        ayahArabic: "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ",
+        ayahMeaning: "পরম করুণাময়, অসীম দয়ালু আল্লাহর নামে",
+        tiles: [
+          { id: "alif", ar: "ا", bn: "আলিফ", bg: "linear-gradient(135deg,#fde68a,#f59e0b)", fg: "#451a03" },
+          { id: "ba", ar: "ب", bn: "বা", bg: "linear-gradient(135deg,#a7f3d0,#10b981)", fg: "#022c22" },
+          { id: "ta", ar: "ت", bn: "তা", bg: "linear-gradient(135deg,#bae6fd,#0ea5e9)", fg: "#082f49" },
+          { id: "tha", ar: "ث", bn: "ছা", bg: "linear-gradient(135deg,#fbcfe8,#ec4899)", fg: "#500724" }
+        ]
+      },
+      {
+        id: 2,
+        title: "সূরা ফাতিহা — আয়াত ১",
+        gridSize: 3,
+        targetScore: 80,
+        moves: 14,
+        ayahSource: "সূরা আল-ফাতিহা • আয়াত ১",
+        ayahArabic: "الْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِيْنَ",
+        ayahMeaning: "সমস্ত প্রশংসা জগতসমূহের প্রতিপালক আল্লাহর জন্য",
+        tiles: [
+          { id: "alif", ar: "ا", bn: "আলিফ", bg: "linear-gradient(135deg,#fde68a,#f59e0b)", fg: "#451a03" },
+          { id: "ba", ar: "ب", bn: "বা", bg: "linear-gradient(135deg,#a7f3d0,#10b981)", fg: "#022c22" },
+          { id: "jim", ar: "ج", bn: "জিম", bg: "linear-gradient(135deg,#ddd6fe,#8b5cf6)", fg: "#2e1065" },
+          { id: "ha", ar: "ح", bn: "হা", bg: "linear-gradient(135deg,#fed7aa,#f97316)", fg: "#431407" }
+        ]
+      },
+      {
+        id: 3,
+        title: "সূরা ফাতিহা — আয়াত ২",
+        gridSize: 4,
+        targetScore: 120,
+        moves: 15,
+        ayahSource: "সূরা আল-ফাতিহা • আয়াত ২",
+        ayahArabic: "الرَّحْمٰنِ الرَّحِيْمِ",
+        ayahMeaning: "যিনি পরম করুণাময়, অতিশয় দয়ালু",
+        tiles: [
+          { id: "alif", ar: "ا", bn: "আলিফ", bg: "linear-gradient(135deg,#fde68a,#f59e0b)", fg: "#451a03" },
+          { id: "ba", ar: "ب", bn: "বা", bg: "linear-gradient(135deg,#a7f3d0,#10b981)", fg: "#022c22" },
+          { id: "ta", ar: "ت", bn: "তা", bg: "linear-gradient(135deg,#bae6fd,#0ea5e9)", fg: "#082f49" },
+          { id: "kha", ar: "خ", bn: "খা", bg: "linear-gradient(135deg,#fecdd3,#f43f5e)", fg: "#4c0519" },
+          { id: "dal", ar: "د", bn: "দাল", bg: "linear-gradient(135deg,#c7d2fe,#6366f1)", fg: "#1e1b4b" }
+        ]
+      },
+      {
+        id: 4,
+        title: "সূরা ফাতিহা — আয়াত ৩",
+        gridSize: 4,
+        targetScore: 150,
+        moves: 16,
+        ayahSource: "সূরা আল-ফাতিহা • আয়াত ৩",
+        ayahArabic: "مَالِكِ يَوْمِ الدِّيْنِ",
+        ayahMeaning: "বিচার দিবসের একমাত্র মালিক",
+        tiles: [
+          { id: "dhal", ar: "ذ", bn: "যাল", bg: "linear-gradient(135deg,#d9f99d,#84cc16)", fg: "#1a2e05" },
+          { id: "ra", ar: "ر", bn: "রা", bg: "linear-gradient(135deg,#99f6e4,#14b8a6)", fg: "#042f2e" },
+          { id: "za", ar: "ز", bn: "যা", bg: "linear-gradient(135deg,#fbcfe8,#ec4899)", fg: "#500724" },
+          { id: "sin", ar: "س", bn: "সিন", bg: "linear-gradient(135deg,#bae6fd,#0ea5e9)", fg: "#082f49" },
+          { id: "shin", ar: "ش", bn: "শিন", bg: "linear-gradient(135deg,#fde68a,#f59e0b)", fg: "#451a03" }
+        ]
+      },
+      {
+        id: 5,
+        title: "সূরা ফাতিহা — আয়াত ৪",
+        gridSize: 4,
+        targetScore: 180,
+        moves: 16,
+        ayahSource: "সূরা আল-ফাতিহা • আয়াত ৪",
+        ayahArabic: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِيْنُ",
+        ayahMeaning: "আমরা কেবল আপনারই ইবাদত করি এবং আপনারই সাহায্য চাই",
+        tiles: [
+          { id: "sad", ar: "ص", bn: "সোয়াদ", bg: "linear-gradient(135deg,#fed7aa,#f97316)", fg: "#431407" },
+          { id: "dad", ar: "ض", bn: "দোয়াদ", bg: "linear-gradient(135deg,#ddd6fe,#8b5cf6)", fg: "#2e1065" },
+          { id: "ta2", ar: "ط", bn: "ত্বোয়া", bg: "linear-gradient(135deg,#a7f3d0,#10b981)", fg: "#022c22" },
+          { id: "za2", ar: "ظ", bn: "যোয়া", bg: "linear-gradient(135deg,#fecdd3,#f43f5e)", fg: "#4c0519" },
+          { id: "ain", ar: "ع", bn: "আইন", bg: "linear-gradient(135deg,#bae6fd,#0ea5e9)", fg: "#082f49" }
+        ]
+      },
+      {
+        id: 6,
+        title: "সূরা ফাতিহা — আয়াত ৫",
+        gridSize: 5,
+        targetScore: 240,
+        moves: 18,
+        ayahSource: "সূরা আল-ফাতিহা • আয়াত ৫",
+        ayahArabic: "اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيْمَ",
+        ayahMeaning: "আমাদেরকে সরল ও সঠিক পথ দেখান",
+        tiles: [
+          { id: "ghain", ar: "غ", bn: "গাইন", bg: "linear-gradient(135deg,#c7d2fe,#6366f1)", fg: "#1e1b4b" },
+          { id: "fa", ar: "ف", bn: "ফা", bg: "linear-gradient(135deg,#fde68a,#f59e0b)", fg: "#451a03" },
+          { id: "qaf", ar: "ق", bn: "ক্বাফ", bg: "linear-gradient(135deg,#a7f3d0,#10b981)", fg: "#022c22" },
+          { id: "kaf", ar: "ك", bn: "কাফ", bg: "linear-gradient(135deg,#fbcfe8,#ec4899)", fg: "#500724" },
+          { id: "lam", ar: "ل", bn: "লাম", bg: "linear-gradient(135deg,#bae6fd,#0ea5e9)", fg: "#082f49" },
+          { id: "mim", ar: "م", bn: "মিম", bg: "linear-gradient(135deg,#fed7aa,#f97316)", fg: "#431407" }
+        ]
+      },
+      {
+        id: 7,
+        title: "সূরা ফাতিহা — আয়াত ৬",
+        gridSize: 5,
+        targetScore: 280,
+        moves: 18,
+        ayahSource: "সূরা আল-ফাতিহা • আয়াত ৬",
+        ayahArabic: "صِرَاطَ الَّذِيْنَ أَنْعَمْتَ عَلَيْهِمْ",
+        ayahMeaning: "তাদের পথ, যাদেরকে আপনি অনুগ্রহ দান করেছেন",
+        tiles: [
+          { id: "nun", ar: "ن", bn: "নুন", bg: "linear-gradient(135deg,#99f6e4,#14b8a6)", fg: "#042f2e" },
+          { id: "ha2", ar: "ه", bn: "হা", bg: "linear-gradient(135deg,#ddd6fe,#8b5cf6)", fg: "#2e1065" },
+          { id: "waw", ar: "و", bn: "ওয়াও", bg: "linear-gradient(135deg,#d9f99d,#84cc16)", fg: "#1a2e05" },
+          { id: "ya", ar: "ي", bn: "ইয়া", bg: "linear-gradient(135deg,#fecdd3,#f43f5e)", fg: "#4c0519" },
+          { id: "alif", ar: "ا", bn: "আলিফ", bg: "linear-gradient(135deg,#fde68a,#f59e0b)", fg: "#451a03" },
+          { id: "lam", ar: "ل", bn: "লাম", bg: "linear-gradient(135deg,#bae6fd,#0ea5e9)", fg: "#082f49" }
+        ]
+      },
+      {
+        id: 8,
+        title: "সূরা ফাতিহা — আয়াত ৭ (হরকত)",
+        gridSize: 5,
+        targetScore: 320,
+        moves: 20,
+        ayahSource: "সূরা আল-ফাতিহা • আয়াত ৭",
+        ayahArabic: "غَيْرِ الْمَغْضُوْبِ عَلَيْهِمْ وَلَا الضَّالِّيْنَ",
+        ayahMeaning: "তাদের পথ নয়, যারা অভিশপ্ত ও পথভ্রষ্ট হয়েছে",
+        tiles: [
+          { id: "a_z", ar: "أَ", bn: "আ (যবর)", bg: "linear-gradient(135deg,#fde68a,#f59e0b)", fg: "#451a03" },
+          { id: "bi", ar: "بِ", bn: "বি (যের)", bg: "linear-gradient(135deg,#a7f3d0,#10b981)", fg: "#022c22" },
+          { id: "tu", ar: "تُ", bn: "তু (পেশ)", bg: "linear-gradient(135deg,#bae6fd,#0ea5e9)", fg: "#082f49" },
+          { id: "sa", ar: "سَ", bn: "সা (যবর)", bg: "linear-gradient(135deg,#fbcfe8,#ec4899)", fg: "#500724" },
+          { id: "mi", ar: "مِ", bn: "মি (যের)", bg: "linear-gradient(135deg,#ddd6fe,#8b5cf6)", fg: "#2e1065" },
+          { id: "nu", ar: "نُ", bn: "নু (পেশ)", bg: "linear-gradient(135deg,#fed7aa,#f97316)", fg: "#431407" }
+        ]
+      },
+      {
+        id: 9,
+        title: "সূরা ইখলাস — মৌলিক শব্দ",
+        gridSize: 6,
+        targetScore: 400,
+        moves: 20,
+        ayahSource: "সূরা আল-ইখলাস • আয়াত ১",
+        ayahArabic: "قُلْ هُوَ اللّٰهُ أَحَدٌ",
+        ayahMeaning: "বলুন, তিনি আল্লাহ, এক ও অদ্বিতীয়",
+        tiles: [
+          { id: "allah", ar: "اَللّٰهُ", bn: "আল্লাহ", bg: "linear-gradient(135deg,#fde68a,#eab308)", fg: "#422006" },
+          { id: "rabb", ar: "رَبّ", bn: "রব", bg: "linear-gradient(135deg,#a7f3d0,#10b981)", fg: "#022c22" },
+          { id: "noor", ar: "نُوْر", bn: "নূর (আলো)", bg: "linear-gradient(135deg,#bae6fd,#0ea5e9)", fg: "#082f49" },
+          { id: "kitab", ar: "كِتَاب", bn: "কিতাব", bg: "linear-gradient(135deg,#ddd6fe,#8b5cf6)", fg: "#2e1065" },
+          { id: "salam", ar: "سَلَام", bn: "সালাম", bg: "linear-gradient(135deg,#fbcfe8,#ec4899)", fg: "#500724" },
+          { id: "qalam", ar: "قَلَم", bn: "কলম", bg: "linear-gradient(135deg,#fed7aa,#f97316)", fg: "#431407" }
+        ]
+      },
+      {
+        id: 10,
+        title: "সূরা আসর — চূড়ান্ত ধাপ",
+        gridSize: 6,
+        targetScore: 480,
+        moves: 22,
+        ayahSource: "সূরা আল-আসর • আয়াত ১-২",
+        ayahArabic: "وَالْعَصْرِ ۝ إِنَّ الْإِنْسَانَ لَفِيْ خُسْرٍ",
+        ayahMeaning: "সময়ের শপথ, নিশ্চয়ই মানুষ ক্ষতির মধ্যে রয়েছে",
+        tiles: [
+          { id: "allah", ar: "اَللّٰهُ", bn: "আল্লাহ", bg: "linear-gradient(135deg,#fde68a,#eab308)", fg: "#422006" },
+          { id: "rahman", ar: "رَحْمٰن", bn: "রহমান", bg: "linear-gradient(135deg,#a7f3d0,#10b981)", fg: "#022c22" },
+          { id: "rahim", ar: "رَحِيْم", bn: "রহিম", bg: "linear-gradient(135deg,#bae6fd,#0ea5e9)", fg: "#082f49" },
+          { id: "shams", ar: "شَمْس", bn: "সূর্য", bg: "linear-gradient(135deg,#fed7aa,#f97316)", fg: "#431407" },
+          { id: "qamar", ar: "قَمَر", bn: "চাঁদ", bg: "linear-gradient(135deg,#c7d2fe,#6366f1)", fg: "#1e1b4b" },
+          { id: "jannah", ar: "جَنَّة", bn: "জান্নাত", bg: "linear-gradient(135deg,#99f6e4,#14b8a6)", fg: "#042f2e" }
+        ]
+      }
+    ];
+
+
+    // ==========================================
+    // LEVELS 11 TO 999 (AUTO-GENERATED)
+    // ==========================================
+    (function () {
+      const COLORS = [
+        ["#fde68a,#f59e0b", "#451a03"], ["#a7f3d0,#10b981", "#022c22"], ["#bae6fd,#0ea5e9", "#082f49"],
+        ["#fbcfe8,#ec4899", "#500724"], ["#ddd6fe,#8b5cf6", "#2e1065"], ["#fed7aa,#f97316", "#431407"],
+        ["#c7d2fe,#6366f1", "#1e1b4b"], ["#99f6e4,#14b8a6", "#042f2e"]
+      ];
+      const WORDS = [
+        ["amanah", "أَمَانَة", "আমানত"], ["sidq", "صِدْق", "সততা"], ["adl", "عَدْل", "ন্যায়বিচার"],
+        ["ikhlas", "إِخْلَاص", "ইখলাস"], ["rifq", "رِفْق", "কোমলতা"], ["tawakkul", "تَوَكُّل", "তাওয়াক্কুল"],
+        ["sabr", "صَبْر", "ধৈর্য"], ["shukr", "شُكْر", "কৃতজ্ঞতা"], ["ilm", "عِلْم", "জ্ঞান"],
+        ["taqwa", "تَقْوَى", "তাকওয়া"], ["hayaa", "حَيَاء", "লজ্জাশীলতা"], ["tawba", "تَوْبَة", "তাওবা"],
+        ["rahma", "رَحْمَة", "দয়া"], ["iman", "إِيْمَان", "ঈমান"], ["dua", "دُعَاء", "দোয়া"],
+        ["salah", "صَلَاة", "নামাজ"], ["zakat", "زَكَاة", "যাকাত"], ["sawm", "صَوْم", "রোজা"],
+        ["hajj", "حَجّ", "হজ"], ["jannah", "جَنَّة", "জান্নাত"]
+      ];
+      const AYAHS = [
+        ["সূরা আল-বাকারাহ", 52, "ثُمَّ عَفَوْنَا عَنكُم مِّن بَعْدِ ذَٰلِكَ لَعَلَّكُمْ تَشْكُرُونَ", "এরপর আমি তোমাদের ক্ষমা করেছি, যাতে তোমরা কৃতজ্ঞ হও"],
+        ["সূরা আল-ইখলাস", 2, "اللَّهُ الصَّمَدُ", "আল্লাহ অমুখাপেক্ষী"],
+        ["সূরা আল-ইখলাস", 3, "لَمْ يَلِدْ وَلَمْ يُولَدْ", "তিনি কাউকে জন্ম দেননি এবং কারো থেকে জন্ম নেননি"],
+        ["সূরা আল-কাউসার", 1, "إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ", "নিশ্চয়ই আমি তোমাকে কাউসার দান করেছি"],
+        ["সূরা আল-কাউসার", 2, "فَصَلِّ لِرَبِّكَ وَانْحَرْ", "অতএব তোমার রবের জন্য নামাজ পড়ো ও কুরবানি করো"],
+        ["সূরা আল-ফালাক", 1, "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ", "বলুন, আমি আশ্রয় চাই ভোরের রবের কাছে"],
+        ["সূরা আন-নাস", 1, "قُلْ أَعُوذُ بِرَبِّ النَّاسِ", "বলুন, আমি আশ্রয় চাই মানুষের রবের কাছে"],
+        ["সূরা আল-ইনশিরাহ", 5, "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا", "নিশ্চয়ই কষ্টের সাথে স্বস্তি আছে"],
+        ["সূরা আল-ইনশিরাহ", 6, "إِنَّ مَعَ الْعُسْرِ يُسْرًا", "নিশ্চয়ই কষ্টের সাথে স্বস্তি আছে"],
+        ["সূরা আদ-দুহা", 3, "مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ", "তোমার রব তোমাকে ত্যাগ করেননি এবং অসন্তুষ্টও হননি"],
+        ["সূরা আল-বাকারাহ", 153, "إِنَّ اللَّهَ مَعَ الصَّابِرِينَ", "নিশ্চয়ই আল্লাহ ধৈর্যশীলদের সাথে আছেন"],
+        ["সূরা আল-বাকারাহ", 286, "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا", "আল্লাহ কাউকে তার সাধ্যের বাইরে দায়িত্ব দেন না"],
+        ["সূরা আলে ইমরান", 159, "فَإِذَا عَزَمْتَ فَتَوَكَّلْ عَلَى اللَّهِ", "সংকল্প করলে আল্লাহর ওপর ভরসা করো"],
+        ["সূরা আন-নিসা", 58, "إِنَّ اللَّهَ يَأْمُرُكُمْ أَن تُؤَدُّوا الْأَمَانَاتِ إِلَىٰ أَهْلِهَا", "আল্লাহ তোমাদের আমানত তার হকদারদের কাছে পৌঁছে দিতে আদেশ করেন"],
+        ["সূরা আত-তালাক", 3, "وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ", "যে আল্লাহর ওপর ভরসা করে, তার জন্য তিনিই যথেষ্ট"],
+        ["সূরা আন-নাহল", 90, "إِنَّ اللَّهَ يَأْمُرُ بِالْعَدْلِ وَالْإِحْسَانِ", "আল্লাহ ন্যায়বিচার ও দয়ার আদেশ দেন"],
+        ["সূরা আত-তাওবাহ", 119, "وَكُونُوا مَعَ الصَّادِقِينَ", "এবং তোমরা সত্যবাদীদের সাথে থাকো"]
+      ];
+      const bnDigits = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+      for (let L = 11; L <= 999; L++) {
+        const a = AYAHS[(L - 11) % AYAHS.length];
+        const count = Math.min(7, 4 + Math.floor((L - 11) / 150) + (L % 3 === 0 ? 1 : 0));
+        const start = ((L - 11) * 3) % WORDS.length;
+        const tiles = [];
+        for (let i = 0; i < count; i++) {
+          const w = WORDS[(start + i) % WORDS.length], c = COLORS[i % COLORS.length];
+          tiles.push({ id: w[0], ar: w[1], bn: w[2], bg: `linear-gradient(135deg,${c[0]})`, fg: c[1] });
+        }
+        LEVELS.push({
+          id: L,
+          title: `${a[0]} — আয়াত ${bnDigits(a[1])}`,
+          gridSize: L <= 40 ? 5 : 6,
+          targetScore: Math.round((250 + 110 * Math.sqrt(L)) / 5) * 5,
+          moves: Math.min(40, 18 + Math.floor(L / 25)),
+          ayahSource: `${a[0]} • আয়াত ${a[1]}`,
+          ayahArabic: a[2],
+          ayahMeaning: a[3],
+          tiles
+        });
+      }
+    })();
+
+
+    // ==========================================
+    // LEVELS 1000 TO 9999 — WHOLE QURAN (LIVE FROM quran.com API)
+    // ==========================================
+    const SURAH_AYAHS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+    const TOTAL_AYAHS = 6236;
+    const QURAN_FIRST = 1, QURAN_LAST = 9999;
+    LEVELS.length = 0;   // every level 1..9999 now comes from the Quran
+    const Q_COLORS = [["#fde68a,#f59e0b","#451a03"],["#a7f3d0,#10b981","#022c22"],["#bae6fd,#0ea5e9","#082f49"],["#fbcfe8,#ec4899","#500724"],["#ddd6fe,#8b5cf6","#2e1065"],["#fed7aa,#f97316","#431407"],["#c7d2fe,#6366f1","#1e1b4b"]];
+    const toBn = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+
+    function globalToKey(g) {               // 1..6236 -> {s, a}
+      let s = 0;
+      while (g > SURAH_AYAHS[s]) { g -= SURAH_AYAHS[s]; s++; }
+      return { s: s + 1, a: g };
+    }
+    let prevG = 0, variantN = 0;
+    for (let L = QURAN_FIRST; L <= QURAN_LAST; L++) {
+      const g = 1 + Math.floor((L - QURAN_FIRST) * TOTAL_AYAHS / (QURAN_LAST - QURAN_FIRST + 1));
+      const k = globalToKey(g);
+      variantN = (g === prevG) ? variantN + 1 : 0; prevG = g;
+      LEVELS.push({
+        id: L, quran: true, ayahNo: g, variant: variantN,
+        ayahAudio: `https://everyayah.com/data/Alafasy_128kbps/${String(k.s).padStart(3, "0")}${String(k.a).padStart(3, "0")}.mp3`,
+        title: `কুরআন যাত্রা — সূরা ${toBn(k.s)}, আয়াত ${toBn(k.a)}`,
+        gridSize: L <= 50 ? 4 : (L <= 500 ? 5 : 6),
+        targetScore: Math.round((60 + 22 * Math.sqrt(L)) / 5) * 5,
+        moves: Math.max(15, 25 - Math.floor(L / 1000)),
+        timeLimit: L < 20 ? 0 : Math.max(40, Math.round(180 - 140 * L / 9999)),
+        ayahSource: `সূরা নম্বর ${toBn(k.s)} • আয়াত ${toBn(k.a)}`,
+        ayahArabic: "", ayahMeaning: "", tiles: []
+      });
+    }
+
+    const verseCache = {};
+    async function fetchVerse(g) {
+      if (verseCache[g]) return verseCache[g];
+      const ck = "qv2_" + g;
+      try { const c = localStorage.getItem(ck); if (c) return (verseCache[g] = JSON.parse(c)); } catch (e) {}
+      const k = globalToKey(g);
+      const url = `https://api.quran.com/api/v4/verses/by_key/${k.s}:${k.a}?language=bn&words=true&word_fields=text_uthmani,transliteration,audio_url&translations=161,163`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const v = (await res.json()).verse;
+      const words = (v.words || []).filter(w => w.char_type_name === "word").map(w => ({
+        ar: w.text_uthmani || w.text,
+        au: w.audio_url ? "https://audio.qurancdn.com/" + w.audio_url : "",
+        bn: (w.translation && w.translation.text) || (w.transliteration && w.transliteration.text) || ""
+      })).filter(w => w.ar);
+      const tr = (v.translations || []).find(t => t.text);
+      const data = {
+        words,
+        meaning: tr ? tr.text.replace(/<sup[\s\S]*?<\/sup>/g, "").replace(/<[^>]+>/g, "").trim() : ""
+      };
+      verseCache[g] = data;
+      try { localStorage.setItem(ck, JSON.stringify(data)); } catch (e) {}
+      return data;
+    }
+
+    async function hydrateLevel(index) {
+      const lvl = LEVELS[index];
+      if (!lvl || !lvl.quran || lvl.tiles.length) return;
+      const main = await fetchVerse(lvl.ayahNo);
+      let pool = main.words.slice();
+      let next = lvl.ayahNo;
+      while (new Set(pool.map(w => w.ar)).size < 4 && next < TOTAL_AYAHS) {   // short ayah: borrow words from following ayahs
+        next++;
+        pool = pool.concat((await fetchVerse(next)).words);
+      }
+      const seen = new Set(), uniq = [];
+      pool.forEach(w => { if (!seen.has(w.ar)) { seen.add(w.ar); uniq.push(w); } });
+      const count = Math.min(uniq.length, 4 + Math.floor(lvl.id / 1500), 7);
+      const off = (lvl.variant * count) % uniq.length;
+      const rot = uniq.slice(off).concat(uniq.slice(0, off));
+      lvl.tiles = rot.slice(0, count).map((w, i) => ({
+        id: "w" + i, ar: w.ar, au: w.au || "", bn: w.bn || "—",
+        bg: `linear-gradient(135deg,${Q_COLORS[i % 7][0]})`, fg: Q_COLORS[i % 7][1]
+      }));
+      lvl.ayahArabic = main.words.map(w => w.ar).join(" ");
+      lvl.ayahMeaning = main.meaning || "(অনুবাদ পাওয়া যায়নি)";
+    }
+
+    const FATIHA = [["بِسْمِ","নামে","001_001_001"],["ٱللَّهِ","আল্লাহর","001_001_002"],["ٱلرَّحْمَٰنِ","পরম করুণাময়","001_001_003"],["ٱلرَّحِيمِ","অসীম দয়ালু","001_001_004"],["ٱلْحَمْدُ","প্রশংসা","001_002_001"],["رَبِّ","প্রতিপালক","001_002_003"],["ٱلْعَٰلَمِينَ","জগতসমূহের","001_002_004"]];
+    function offlineFallback(index) {      // no internet: play with Al-Fatiha words
+      const lvl = LEVELS[index], n = Math.min(7, 4 + Math.floor(lvl.id / 1500));
+      lvl.tiles = FATIHA.slice(0, n).map((w, i) => ({ id: "w" + i, ar: w[0], bn: w[1], au: "https://audio.qurancdn.com/wbw/" + w[2] + ".mp3",
+        bg: `linear-gradient(135deg,${Q_COLORS[i % 7][0]})`, fg: Q_COLORS[i % 7][1] }));
+      lvl.ayahArabic = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+      lvl.ayahMeaning = "পরম করুণাময়, অসীম দয়ালু আল্লাহর নামে";
+      lvl.ayahAudio = "https://everyayah.com/data/Alafasy_128kbps/001001.mp3";
+      lvl.ayahSource = "অফলাইন মোড (ইন্টারনেট নেই) • সূরা আল-ফাতিহা";
+    }
+
+    function showLoading(on) {
+      let el = document.getElementById("q-loading");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "q-loading";
+        el.style.cssText = "position:fixed;inset:0;background:rgba(15,81,50,.55);z-index:90;display:none;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px";
+        el.textContent = "কুরআন থেকে আয়াত লোড হচ্ছে…";
+        document.body.appendChild(el);
+      }
+      el.style.display = on ? "flex" : "none";
+    }
+
+    // ==========================================
+    // 2. AUDIO & SPEECH ENGINE (WEB AUDIO + TTS)
+    // ==========================================
+    let audioCtx = null;
+    let isMuted = false;
+    let isReciting = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, duration = 0.14, type = "sine", vol = 0.12, delay = 0) {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(vol, audioCtx.currentTime + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration + 0.02);
+    }
+
+    function playSelectSound() { playTone(520, 0.08, "sine", 0.08); }
+    function playInvalidSound() { playTone(220, 0.14, "triangle", 0.1); playTone(180, 0.16, "triangle", 0.1, 0.08); }
+    function playMatchSound(combo = 1) {
+      const base = 440 + Math.min(combo, 5) * 60;
+      playTone(base, 0.14, "sine", 0.12, 0);
+      playTone(base * 1.25, 0.16, "sine", 0.12, 0.07);
+      playTone(base * 1.5, 0.2, "triangle", 0.1, 0.14);
+    }
+    function playWinSound() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.28, "triangle", 0.14, i * 0.1));
+    }
+
+    let curAudio = null;
+    function stopAudio() { if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } }
+    // url = real human recitation (Mishary Alafasy ayah audio / quran.com word audio)
+    function speakArabic(url, rate, onDone) {
+      stopAudio();
+      if (isMuted || !url) { if (onDone) onDone(); return; }
+      const a = new Audio(url);
+      curAudio = a;
+      a.onended = () => { if (onDone) onDone(); };
+      a.onerror = () => { if (onDone) onDone(); };
+      a.play().catch(() => { if (onDone) onDone(); });
+    }
+
+    function toggleRecitation() {
+      initAudio();
+      const lvl = LEVELS[state.currentLevelIndex];
+      const wave = document.getElementById("recite-wave");
+      const label = document.getElementById("recite-label");
+
+      if (isReciting) {
+        isReciting = false;
+        stopAudio();
+        wave.classList.add("paused");
+        label.textContent = "তিলাওয়াত শুনুন";
+        return;
+      }
+
+      isReciting = true;
+      wave.classList.remove("paused");
+      label.textContent = "তিলাওয়াত চলছে...";
+      playTone(587.33, 0.25, "sine", 0.08);
+
+      if (!isMuted && lvl.ayahAudio) {
+        speakArabic(lvl.ayahAudio, 1, () => {
+          isReciting = false;
+          wave.classList.add("paused");
+          label.textContent = "আবার শুনুন";
+        });
+      } else {
+        setTimeout(() => {
+          isReciting = false;
+          wave.classList.add("paused");
+          label.textContent = "তিলাওয়াত শুনুন";
+        }, 2500);
+      }
+    }
+
+    // ==========================================
+    // 3. GAME STATE & PERSISTENCE
+    // ==========================================
+    const STORAGE_KEY = "muslim_game_progress_v1";
+    let progress = { unlockedLevel: 1, stars: {} };
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) progress = JSON.parse(saved);
+    } catch (e) {}
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (e) {}
+    }
+
+    const state = {
+      currentLevelIndex: 0,
+      board: [], // 2D array of { tileId, isNoor }
+      score: 0,
+      movesLeft: 12,
+      selected: null, // { r, c }
+      isBusy: false,
+      isGameOver: false,
+      combo: 0
+    };
+
+    // ==========================================
+    // 4. BOARD GENERATION & MATCH-3 LOGIC
+    // ==========================================
+    function getLevel() {
+      return LEVELS[state.currentLevelIndex];
+    }
+
+    function randomTileObj(level) {
+      const idx = Math.floor(Math.random() * level.tiles.length);
+      return { tileId: level.tiles[idx].id, isNoor: false };
+    }
+
+    function createInitialBoard(level) {
+      const n = level.gridSize;
+      const b = Array.from({ length: n }, () => Array(n).fill(null));
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          let candidate;
+          let tries = 0;
+          do {
+            candidate = randomTileObj(level);
+            tries++;
+          } while (
+            tries < 30 &&
+            ((c >= 2 && b[r][c - 1].tileId === candidate.tileId && b[r][c - 2].tileId === candidate.tileId) ||
+             (r >= 2 && b[r - 1][c].tileId === candidate.tileId && b[r - 2][c].tileId === candidate.tileId))
+          );
+          b[r][c] = candidate;
+        }
+      }
+      return b;
+    }
+
+    function findMatches(board) {
+      const n = board.length;
+      const matchedSet = new Set();
+      const groups = [];
+
+      // Horizontal
+      for (let r = 0; r < n; r++) {
+        let c = 0;
+        while (c < n) {
+          const id = board[r][c]?.tileId;
+          if (!id) { c++; continue; }
+          let end = c + 1;
+          while (end < n && board[r][end]?.tileId === id) end++;
+          if (end - c >= 3) {
+            const cells = [];
+            for (let k = c; k < end; k++) {
+              matchedSet.add(`${r},${k}`);
+              cells.push({ r, c: k });
+            }
+            groups.push(cells);
+          }
+          c = end;
+        }
+      }
+
+      // Vertical
+      for (let c = 0; c < n; c++) {
+        let r = 0;
+        while (r < n) {
+          const id = board[r][c]?.tileId;
+          if (!id) { r++; continue; }
+          let end = r + 1;
+          while (end < n && board[end][c]?.tileId === id) end++;
+          if (end - r >= 3) {
+            const cells = [];
+            for (let k = r; k < end; k++) {
+              matchedSet.add(`${k},${c}`);
+              cells.push({ r: k, c });
+            }
+            groups.push(cells);
+          }
+          r = end;
+        }
+      }
+
+      return { matchedSet, groups };
+    }
+
+    function findValidMove(board) {
+      const n = board.length;
+      const dirs = [[0, 1], [1, 0]];
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr, nc = c + dc;
+            if (nr < n && nc < n) {
+              // Swap
+              [board[r][c], board[nr][nc]] = [board[nr][nc], board[r][c]];
+              const { matchedSet } = findMatches(board);
+              // Swap back
+              [board[r][c], board[nr][nc]] = [board[nr][nc], board[r][c]];
+              if (matchedSet.size > 0) {
+                return [{ r, c }, { r: nr, c: nc }];
+              }
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function ensurePlayableBoard() {
+      let attempts = 0;
+      while (!findValidMove(state.board) && attempts < 10) {
+        state.board = createInitialBoard(getLevel());
+        attempts++;
+      }
+    }
+
+    // ==========================================
+    // 5. RENDERING & INTERACTION
+    // ==========================================
+    const boardEl = document.getElementById("game-board");
+
+    function renderHUD() {
+      const lvl = getLevel();
+      document.getElementById("level-badge").textContent = `লেভেল ${lvl.id} / ${LEVELS.length}`;
+      document.getElementById("grid-badge").textContent = `${lvl.gridSize}×${lvl.gridSize} গ্রিড`;
+      document.getElementById("ayah-source").textContent = lvl.ayahSource;
+      document.getElementById("ayah-arabic").textContent = lvl.ayahArabic;
+      document.getElementById("ayah-meaning").textContent = lvl.ayahMeaning;
+
+      document.getElementById("score-val").textContent = state.score;
+      document.getElementById("target-val").textContent = lvl.targetScore;
+      document.getElementById("moves-val").textContent = state.movesLeft;
+
+      const pct = Math.min(100, Math.round((state.score / lvl.targetScore) * 100));
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+    }
+
+    function renderBoard(matchedSet = new Set(), hintCells = []) {
+      const lvl = getLevel();
+      const n = lvl.gridSize;
+      boardEl.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+      boardEl.style.gridTemplateRows = `repeat(${n}, minmax(0, 1fr))`;
+      boardEl.innerHTML = "";
+
+      const isWordLevel = lvl.id >= 9;
+      const arFontClass = n <= 3 ? "text-4xl sm:text-5xl"
+                        : n === 4 ? "text-3xl sm:text-4xl"
+                        : n === 5 ? "text-2xl sm:text-3xl"
+                        : (isWordLevel ? "text-base sm:text-lg" : "text-xl sm:text-2xl");
+
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const cell = state.board[r][c];
+          const div = document.createElement("div");
+          div.className = "tile";
+          div.dataset.r = r;
+          div.dataset.c = c;
+
+          if (cell) {
+            const tileDef = lvl.tiles.find(t => t.id === cell.tileId) || lvl.tiles[0];
+            div.style.background = tileDef.bg;
+            div.style.color = tileDef.fg;
+
+            if (cell.isNoor) div.classList.add("noor-special");
+            if (state.selected && state.selected.r === r && state.selected.c === c) {
+              div.classList.add("selected");
+            }
+            if (matchedSet.has(`${r},${c}`)) {
+              div.classList.add("matched");
+            }
+            if (hintCells.some(h => h.r === r && h.c === c)) {
+              div.classList.add("hint-pulse");
+            }
+
+            div.innerHTML = `
+              ${cell.isNoor ? '<span class="noor-badge">✨</span>' : ''}
+              <span class="arabic-text ${arFontClass} font-bold leading-none pointer-events-none">${tileDef.ar}</span>
+              ${n <= 5 ? `<span class="text-[10px] sm:text-[11px] font-bold opacity-80 mt-0.5 pointer-events-none leading-none">${tileDef.bn}</span>` : ''}
+            `;
+          }
+
+          div.addEventListener("pointerdown", (e) => handleTilePointerDown(e, r, c));
+          boardEl.appendChild(div);
+        }
+      }
+    }
+
+    // Touch / Mouse Swipe & Tap Support
+    let dragStart = null;
+    function handleTilePointerDown(e, r, c) {
+      if (state.isBusy || state.isGameOver) return;
+      initAudio();
+      dragStart = { r, c, x: e.clientX, y: e.clientY };
+
+      const onPointerUp = (upEvent) => {
+        window.removeEventListener("pointerup", onPointerUp);
+        if (!dragStart) return;
+        const dx = upEvent.clientX - dragStart.x;
+        const dy = upEvent.clientY - dragStart.y;
+        const absX = Math.abs(dx), absY = Math.abs(dy);
+
+        if (Math.max(absX, absY) > 22) {
+          // Swipe gesture
+          let nr = dragStart.r, nc = dragStart.c;
+          if (absX > absY) nc += dx > 0 ? 1 : -1;
+          else nr += dy > 0 ? 1 : -1;
+
+          const n = getLevel().gridSize;
+          if (nr >= 0 && nr < n && nc >= 0 && nc < n) {
+            state.selected = null;
+            attemptSwap(dragStart.r, dragStart.c, nr, nc);
+          }
+        } else {
+          // Tap / Click gesture
+          handleTileTap(dragStart.r, dragStart.c);
+        }
+        dragStart = null;
+      };
+      window.addEventListener("pointerup", onPointerUp, { once: true });
+    }
+
+    function handleTileTap(r, c) {
+      if (state.isBusy || state.isGameOver) return;
+      if (!state.selected) {
+        state.selected = { r, c };
+        playSelectSound();
+        renderBoard();
+        return;
+      }
+      const sr = state.selected.r, sc = state.selected.c;
+      if (sr === r && sc === c) {
+        state.selected = null;
+        renderBoard();
+        return;
+      }
+      const isAdjacent = Math.abs(sr - r) + Math.abs(sc - c) === 1;
+      if (isAdjacent) {
+        state.selected = null;
+        attemptSwap(sr, sc, r, c);
+      } else {
+        state.selected = { r, c };
+        playSelectSound();
+        renderBoard();
+      }
+    }
+
+    function spawnFloatingScore(points, r, c) {
+      const tileEl = boardEl.querySelector(`[data-r="${r}"][data-c="${c}"]`);
+      if (!tileEl) return;
+      const rect = tileEl.getBoundingClientRect();
+      const el = document.createElement("div");
+      el.className = "floating-score text-lg sm:text-xl";
+      el.textContent = `+${points}`;
+      el.style.left = `${rect.left + rect.width / 2 - 14}px`;
+      el.style.top = `${rect.top + 4}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 850);
+    }
+
+    async function attemptSwap(r1, c1, r2, c2) {
+      state.isBusy = true;
+      [state.board[r1][c1], state.board[r2][c2]] = [state.board[r2][c2], state.board[r1][c1]];
+      renderBoard();
+
+      const { matchedSet } = findMatches(state.board);
+      if (matchedSet.size === 0) {
+        playInvalidSound();
+        await new Promise(res => setTimeout(res, 220));
+        [state.board[r1][c1], state.board[r2][c2]] = [state.board[r2][c2], state.board[r1][c1]];
+        renderBoard();
+        state.isBusy = false;
+        return;
+      }
+
+      state.movesLeft--;
+      state.combo = 0;
+      await resolveMatchesLoop();
+
+      ensurePlayableBoard();
+      renderBoard();
+      renderHUD();
+      checkEndCondition();
+      state.isBusy = false;
+    }
+
+    async function resolveMatchesLoop() {
+      const lvl = getLevel();
+      const n = lvl.gridSize;
+
+      while (true) {
+        const { matchedSet, groups } = findMatches(state.board);
+        if (matchedSet.size === 0) break;
+
+        state.combo++;
+        playMatchSound(state.combo);
+
+        // Expand Noor (✨) special tiles if any matched cell has isNoor
+        const extraCells = new Set(matchedSet);
+        matchedSet.forEach(key => {
+          const [r, c] = key.split(",").map(Number);
+          if (state.board[r][c]?.isNoor) {
+            for (let k = 0; k < n; k++) {
+              extraCells.add(`${r},${k}`);
+              extraCells.add(`${k},${c}`);
+            }
+          }
+        });
+
+        // Pronounce the first matched Arabic letter/word
+        const firstKey = Array.from(matchedSet)[0];
+        const [fr, fc] = firstKey.split(",").map(Number);
+        const matchedTileId = state.board[fr][fc]?.tileId;
+        const tileDef = lvl.tiles.find(t => t.id === matchedTileId);
+        if (tileDef) {
+          document.getElementById("last-matched").innerHTML =
+            `<span class="arabic-text text-lg text-emerald-900 mr-1.5">${tileDef.ar}</span> <span>(${tileDef.bn})</span>`;
+          if (!isReciting && state.combo === 1) {
+            speakArabic(tileDef.au, 1);
+          }
+        }
+
+        // Points calculation
+        const pts = extraCells.size * 10 * state.combo;
+        state.score += pts;
+        spawnFloatingScore(pts, fr, fc);
+
+        // Check if any group has 4+ tiles to spawn a Noor tile
+        let noorSpawn = null;
+        for (const g of groups) {
+          if (g.length >= 4) {
+            noorSpawn = { r: g[0].r, c: g[0].c, tileId: state.board[g[0].r][g[0].c].tileId };
+            break;
+          }
+        }
+
+        renderBoard(extraCells);
+        renderHUD();
+        await new Promise(res => setTimeout(res, 290));
+
+        // Clear matched cells
+        extraCells.forEach(key => {
+          const [r, c] = key.split(",").map(Number);
+          state.board[r][c] = null;
+        });
+
+        if (noorSpawn) {
+          state.board[noorSpawn.r][noorSpawn.c] = { tileId: noorSpawn.tileId, isNoor: true };
+        }
+
+        // Gravity drop
+        for (let c = 0; c < n; c++) {
+          let writeRow = n - 1;
+          for (let r = n - 1; r >= 0; r--) {
+            if (state.board[r][c] !== null) {
+              state.board[writeRow][c] = state.board[r][c];
+              if (writeRow !== r) state.board[r][c] = null;
+              writeRow--;
+            }
+          }
+          for (let r = writeRow; r >= 0; r--) {
+            state.board[r][c] = randomTileObj(lvl);
+          }
+        }
+
+        renderBoard();
+        await new Promise(res => setTimeout(res, 220));
+      }
+    }
+
+    function checkEndCondition() {
+      const lvl = getLevel();
+      if (state.score >= lvl.targetScore) {
+        state.isGameOver = true; clearInterval(timerId);
+        const stars = state.movesLeft >= 5 ? 3 : state.movesLeft >= 2 ? 2 : 1;
+        progress.stars[lvl.id] = Math.max(progress.stars[lvl.id] || 0, stars);
+        if (lvl.id >= progress.unlockedLevel && lvl.id < LEVELS.length) {
+          progress.unlockedLevel = lvl.id + 1;
+        }
+        saveProgress();
+        playWinSound();
+        if (typeof confetti === "function") {
+          confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        }
+        showResultModal(true, stars);
+      } else if (state.movesLeft <= 0) {
+        state.isGameOver = true;
+        playInvalidSound();
+        showResultModal(false, 0);
+      }
+    }
+
+    // ==========================================
+    // 6. MODALS & NAVIGATION
+    // ==========================================
+    // ---- Countdown timer (appears from level 20; limit shrinks as levels grow) ----
+    let timerId = null;
+    function startTimer(lvl) {
+      clearInterval(timerId);
+      let el = document.getElementById("q-timer");
+      if (!el) {
+        el = document.createElement("span");
+        el.id = "q-timer";
+        el.className = "px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-bold";
+        const badge = document.getElementById("level-badge");
+        badge.parentNode.insertBefore(el, badge.nextSibling);
+      }
+      if (!lvl.timeLimit) { el.style.display = "none"; return; }
+      let left = lvl.timeLimit;
+      el.style.display = "inline-block";
+      const show = () => { el.textContent = "⏱ " + toBn(Math.floor(left / 60)) + ":" + toBn(String(left % 60).padStart(2, "0")); };
+      show();
+      timerId = setInterval(() => {
+        if (state.isGameOver) { clearInterval(timerId); return; }
+        if (state.isBusy) return;
+        left--; show();
+        if (left <= 0) {
+          clearInterval(timerId);
+          state.isGameOver = true; state.timeUp = true;
+          playInvalidSound();
+          showResultModal(false, 0);
+        }
+      }, 1000);
+    }
+
+    async function loadLevel(index) {
+      const lvl = LEVELS[index];
+      if (lvl && lvl.quran && !lvl.tiles.length) {
+        showLoading(true);
+        try { await hydrateLevel(index); } catch (e) { offlineFallback(index); }
+        showLoading(false);
+      }
+      _loadLevel(index);
+      const nx = LEVELS[index + 1];                       // prefetch next level in background
+      if (nx && nx.quran && !nx.tiles.length) hydrateLevel(index + 1).catch(() => {});
+    }
+    function _loadLevel(index) {
+      state.currentLevelIndex = index;
+      const lvl = getLevel();
+      state.score = 0;
+      state.movesLeft = lvl.moves;
+      state.selected = null;
+      state.isBusy = false;
+      state.isGameOver = false;
+      state.timeUp = false;
+      startTimer(lvl);
+      state.board = createInitialBoard(lvl);
+      ensurePlayableBoard();
+
+      if (isReciting) toggleRecitation();
+      document.getElementById("last-matched").textContent = "খেলা শুরু করুন!";
+      renderHUD();
+      renderBoard();
+    }
+
+    function showResultModal(isWin, stars) {
+      const lvl = getLevel();
+      const modal = document.getElementById("result-modal");
+      document.getElementById("modal-emoji").textContent = isWin ? (lvl.id === LEVELS.length ? "🏆" : "🌟") : "🌙";
+      document.getElementById("modal-title").textContent = isWin
+        ? (lvl.id === LEVELS.length ? "সুবহানাল্লাহ! সব ৯৯৯৯টি লেভেল সম্পূর্ণ!" : "মাশাআল্লাহ! লেভেল সম্পূর্ণ!")
+        : (state.timeUp ? "সময় শেষ!" : "চাল শেষ হয়ে গেছে!");
+      document.getElementById("modal-subtitle").textContent = isWin
+        ? `আপনি ${state.score} পয়েন্ট অর্জন করেছেন।`
+        : `লক্ষ্য ছিল ${lvl.targetScore} পয়েন্ট। আরেকটু চেষ্টা করলেই হয়ে যাবে!`;
+
+      document.getElementById("modal-stars").textContent = isWin ? "⭐".repeat(stars) : "☆☆☆";
+
+      const flashList = document.getElementById("flashcard-list");
+      flashList.innerHTML = "";
+      lvl.tiles.forEach(t => {
+        const btn = document.createElement("button");
+        btn.className = "bg-white hover:bg-emerald-100 border border-emerald-200 rounded-xl p-2 flex flex-col items-center justify-center transition shadow-sm";
+        btn.innerHTML = `<span class="arabic-text text-xl font-bold text-emerald-950">${t.ar}</span><span class="text-xs font-bold text-slate-600">${t.bn}</span>`;
+        btn.addEventListener("click", () => { initAudio(); speakArabic(t.au, 1); playSelectSound(); });
+        flashList.appendChild(btn);
+      });
+
+      const nextBtn = document.getElementById("btn-modal-next");
+      if (isWin && state.currentLevelIndex < LEVELS.length - 1) {
+        nextBtn.classList.remove("hidden");
+      } else {
+        nextBtn.classList.add("hidden");
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function openLevelsModal() {
+      const grid = document.getElementById("levels-grid");
+      grid.innerHTML = "";
+      const PAGE = 100, pages = Math.ceil(LEVELS.length / PAGE);
+      if (window._lvPage === undefined || window._lvOpen !== true) window._lvPage = Math.floor(Math.max(0, Math.min(progress.unlockedLevel, LEVELS.length) - 1) / PAGE);
+      window._lvOpen = true;
+      const nav = document.createElement("div");
+      nav.className = "col-span-2 flex items-center justify-between gap-2 sticky top-0 bg-white py-1 z-10";
+      const mk = (t, fn, dis) => { const b = document.createElement("button"); b.textContent = t; b.disabled = dis;
+        b.className = "px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 font-bold text-xs disabled:opacity-40"; b.onclick = fn; return b; };
+      const lab = document.createElement("span");
+      lab.className = "text-xs font-bold text-slate-700";
+      lab.textContent = `লেভেল ${toBn(window._lvPage * PAGE + 1)}–${toBn(Math.min(LEVELS.length, (window._lvPage + 1) * PAGE))}`;
+      nav.append(mk("◀", () => { window._lvPage--; openLevelsModal(); }, window._lvPage <= 0), lab,
+                 mk("▶", () => { window._lvPage++; openLevelsModal(); }, window._lvPage >= pages - 1));
+      grid.appendChild(nav);
+      LEVELS.slice(window._lvPage * PAGE, (window._lvPage + 1) * PAGE).forEach((lvl, k) => {
+        const idx = window._lvPage * PAGE + k;
+
+        const unlocked = lvl.id <= progress.unlockedLevel;
+        const stars = progress.stars[lvl.id] || 0;
+        const isCurrent = idx === state.currentLevelIndex;
+
+        const btn = document.createElement("button");
+        btn.disabled = !unlocked;
+        btn.className = `p-3 rounded-2xl border text-left transition flex flex-col justify-between ${
+          unlocked
+            ? (isCurrent ? "bg-emerald-800 text-white border-amber-400 shadow-md" : "bg-emerald-50 hover:bg-emerald-100 text-emerald-950 border-emerald-200")
+            : "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full mb-1">
+            <span class="text-xs font-extrabold">লেভেল ${lvl.id} (${lvl.gridSize}×${lvl.gridSize})</span>
+            <span class="text-xs">${unlocked ? (stars ? "⭐".repeat(stars) : "🔓") : "🔒"}</span>
+          </div>
+          <div class="text-xs font-bold truncate">${lvl.title}</div>
+        `;
+        if (unlocked) {
+          btn.addEventListener("click", () => {
+            closeModal("levels-modal");
+            loadLevel(idx);
+          });
+        }
+        grid.appendChild(btn);
+      });
+
+      document.getElementById("levels-modal").classList.remove("hidden");
+      document.getElementById("levels-modal").classList.add("flex");
+    }
+
+    function closeModal(id) {
+      if (id === "levels-modal") window._lvOpen = false;
+      const m = document.getElementById(id);
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    // ==========================================
+    // 7. EVENT LISTENERS & INIT
+    // ==========================================
+    document.getElementById("btn-sound").addEventListener("click", () => {
+      isMuted = !isMuted;
+      document.getElementById("sound-icon").textContent = isMuted ? "🔇" : "🔊";
+      if (isMuted) stopAudio();
+    });
+
+    document.getElementById("btn-recite").addEventListener("click", toggleRecitation);
+
+    document.getElementById("btn-hint").addEventListener("click", () => {
+      if (state.isBusy || state.isGameOver) return;
+      initAudio();
+      const move = findValidMove(state.board);
+      if (move) {
+        playSelectSound();
+        renderBoard(new Set(), move);
+      }
+    });
+
+    document.getElementById("btn-shuffle").addEventListener("click", () => {
+      if (state.isBusy || state.isGameOver) return;
+      initAudio();
+      playSelectSound();
+      state.board = createInitialBoard(getLevel());
+      ensurePlayableBoard();
+      renderBoard();
+    });
+
+    document.getElementById("btn-restart").addEventListener("click", () => {
+      initAudio();
+      loadLevel(state.currentLevelIndex);
+    });
+
+    document.getElementById("btn-modal-replay").addEventListener("click", () => {
+      closeModal("result-modal");
+      loadLevel(state.currentLevelIndex);
+    });
+
+    document.getElementById("btn-modal-next").addEventListener("click", () => {
+      closeModal("result-modal");
+      if (state.currentLevelIndex < LEVELS.length - 1) {
+        loadLevel(state.currentLevelIndex + 1);
+      }
+    });
+
+    document.getElementById("btn-levels").addEventListener("click", openLevelsModal);
+    document.getElementById("btn-close-levels").addEventListener("click", () => closeModal("levels-modal"));
+    document.getElementById("btn-unlock-all").addEventListener("click", () => {
+      progress.unlockedLevel = LEVELS.length;
+      saveProgress();
+      openLevelsModal();
+    });
+
+    document.getElementById("btn-help").addEventListener("click", () => {
+      document.getElementById("help-modal").classList.remove("hidden");
+      document.getElementById("help-modal").classList.add("flex");
+    });
+    document.getElementById("btn-close-help").addEventListener("click", () => closeModal("help-modal"));
+    document.getElementById("btn-help-ok").addEventListener("click", () => closeModal("help-modal"));
+
+    window.onload = () => {
+      loadLevel(Math.max(0, Math.min(progress.unlockedLevel, LEVELS.length) - 1));
+    };
+  </script>
+</body>
+</html>
